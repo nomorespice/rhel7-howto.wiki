@@ -789,7 +789,7 @@ EOT
 
 ```bash
 /bin/yum -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
-/bin/yum-config-manager --disablerepo=epel
+/bin/yum-config-manager --disable epel
 
 /sbin/subscription-manager register --username=USER --password='PASSWORD'
 /sbin/subscription-manager subscribe --auto
