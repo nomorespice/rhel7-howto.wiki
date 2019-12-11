@@ -1,7 +1,7 @@
 The Apache HTTP Server ("httpd") was launched in 1995 and it has been the most popular web server on the Internet since April 1996. This procedure will guide you through the installation process on a Red Hat Enterprise Linux 7 server.
 
 > This document assumes that:
-> - you installed the RHEL 7 x64 Operating System according to [How to install RHEL 7 via kickstart](https://github.com/nomorespice/rhel8-howto/wiki/How-to-install-RHEL-7-via-kickstart)
+> - you installed the RHEL 7 x64 Operating System according to [How to install RHEL 7 via kickstart](https://github.com/nomorespice/rhel7-howto/wiki/How-to-install-RHEL-7-via-kickstart)
 > - you are performing these tasks as root
 > - you are performing these tasks in order, as some tasks require others to be completed first
 
