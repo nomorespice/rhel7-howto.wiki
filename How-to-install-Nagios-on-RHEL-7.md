@@ -2,7 +2,7 @@ Nagios is a free and open-source computer-software application that monitors sys
 
 > This document assumes that:
 > - you installed the RHEL 7 x64 Operating System according to [How to install RHEL 7 via kickstart](https://github.com/nomorespice/rhel7-howto/wiki/How-to-install-RHEL-7-via-kickstart)
-> - you installed the Apache Web Service according to (How to install APACHE Web Server on RHEL 7)(https://github.com/nomorespice/rhel7-howto/wiki/How-to-install-APACHE-Web-Server-on-RHEL-7)
+> - you installed the Apache Web Service according to [How to install APACHE Web Server on RHEL 7](https://github.com/nomorespice/rhel7-howto/wiki/How-to-install-APACHE-Web-Server-on-RHEL-7)
 > - you are performing these tasks as root
 > - you are performing these tasks in order, as some tasks require others to be completed first
 
