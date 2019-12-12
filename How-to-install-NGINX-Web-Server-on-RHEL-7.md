@@ -108,6 +108,21 @@ server {
         deny all;
         return 404;
     }
+   location = /favicon.ico {
+        log_not_found off;
+        access_log off;
+    }
+
+    location = /robots.txt {
+        allow all;
+        log_not_found off;
+        access_log off;
+    }
+
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ {
+        expires max;
+        log_not_found off;
+    }
 
     error_page 404 /404.html;
     location = /404.html {
