@@ -280,6 +280,36 @@ systemctl start php-fpm
 /sbin/restorecon -Rv /var/www/html/*
 ```
 
+### Optional - Enable nginx secure links
+
+> This step is optional
+> - Be sure to modify the SECRET
+#### Insert the following configuration into the "server" section of the /etc/nginx/conf.d/host.example.com.conf file
+
+```bash
+    location /files/ {
+    secure_link_secret SECRET;
+    if ($secure_link = "") { return 403; }
+    rewrite ^ /secure/$secure_link;
+    }
+```
+
+#### Create a test file and generate the hash 
+
+```bash
+mkdir /var/www/html/secure
+echo "Hello World" > /var/www/html/secure/file.txt
+chown nginx:nginx /var/www/html/secure/file.txt
+chmod 644 /var/www/html/secure/file.txt
+restorecon -v /var/www/html/secure/*
+echo -n '/var/www/html/secure/file.txt' | openssl md5 -hex
+```
+#### Use the generated hash to build a link to your secure file
+
+```bash
+https://HOSTNAME.EXAMPLE.COM/files/7f70a978876be3d1652a2fa161d9242d/file.txt
+```
+
 ### Enable and start the nginx service
 
 ```bash
