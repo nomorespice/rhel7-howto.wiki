@@ -10,7 +10,7 @@ The Apache HTTP Server ("httpd") was launched in 1995 and it has been the most p
 ```bash
 yum -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
 yum-config-manager --disable epel
-yum install httpd mod_ssl mod_security openssl mariadb-server mariadb php php-mysql php-gd php-mbstring
+yum -y install httpd mod_ssl mod_security openssl php php-mysql php-gd php-mbstring
 ```
 
 ### Replace the default /etc/httpd/conf/httpd.conf file
