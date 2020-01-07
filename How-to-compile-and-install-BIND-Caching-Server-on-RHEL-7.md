@@ -16,7 +16,7 @@ yum -y install python-ply.noarch openssl-devel.x86_64
 ```bash
 mkdir /var/src
 cd /var/src
-wget https://downloads.isc.org/isc/bind9/9.11.14/bind-9.11.14.tar.gz
+wget -q https://downloads.isc.org/isc/bind9/9.11.14/bind-9.11.14.tar.gz
 tar -zxvf bind-9.11.14.tar.gz 
 cd bind-9.11.14
 ./configure
