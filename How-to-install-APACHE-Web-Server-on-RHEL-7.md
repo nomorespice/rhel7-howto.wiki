@@ -121,7 +121,9 @@ SSLSessionCache shmcb:/run/httpd/sslcache(512000)
 SSLSessionCacheTimeout 300 
 SSLRandomSeed startup file:/dev/urandom 256 
 SSLRandomSeed connect builtin 
-SSLCryptoDevice builtin 
+SSLCryptoDevice builtin
+SSLUseStapling On
+SSLStaplingCache "shmcb:logs/ssl_stapling(32768)"
 <VirtualHost _default_:443> 
 ServerName HOSTNAME.EXAMPLE.COM:443 
 ErrorLog logs/ssl_error_log 
