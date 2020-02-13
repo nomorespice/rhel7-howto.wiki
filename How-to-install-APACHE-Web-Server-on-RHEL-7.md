@@ -133,7 +133,7 @@ SSLInsecureRenegotiation off
 SSLCompression off 
 Header always set Strict-Transport-Security "max-age=600" 
 SSLEngine on 
-SSLProtocol TLSv1.1 TLSv1.2 
+SSLProtocol -all TLSv1.2 
 SSLHonorCipherOrder On 
 SSLCipherSuite ALL:!EXP:!NULL:!LOW:!SSLv2:!MD5:!RC4:!aNULL:!3DES:!IDEA 
 SSLCertificateFile /etc/letsencrypt/live/HOSTNAME.EXAMPLE.COM/fullchain.pem 
