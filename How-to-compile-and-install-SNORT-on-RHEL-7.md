@@ -57,10 +57,10 @@ make install
 > Be sure to verify the current version of Snort and modify this section accordingly.
 
 ```bash
-cd /var/src                 
-wget -q https://snort.org/downloads/snort/snort-2.9.15.tar.gz
-tar -zxvf snort-2.9.15.tar.gz
-cd snort-2.9.15
+cd /var/src
+wget https://snort.org/downloads/snort/snort-2.9.16.tar.gz
+tar -zxvf snort-2.9.16.tar.gz 
+cd snort-2.9.16
 ./configure --enable-sourcefire
 make
 make install
