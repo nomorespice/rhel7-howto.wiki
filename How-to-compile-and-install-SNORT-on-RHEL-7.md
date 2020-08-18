@@ -58,9 +58,9 @@ make install
 
 ```bash
 cd /var/src
-wget https://snort.org/downloads/snort/snort-2.9.16.tar.gz
-tar -zxvf snort-2.9.16.tar.gz 
-cd snort-2.9.16
+wget https://snort.org/downloads/snort/snort-2.9.16.1.tar.gz
+tar -zxvf snort-2.9.16.1.tar.gz 
+cd snort-2.9.16.1
 ./configure --enable-sourcefire
 make
 make install
@@ -101,8 +101,8 @@ chmod 755 /usr/local/bin/pulledpork.pl
 
 ```bash
 /bin/cat << EOT >/etc/snort/pulledpork/pulledpork.conf
-rule_url=https://www.snort.org/rules/|snortrules-snapshot-29150.tar.gz|OINKCODE
-rule_url=http://talosintel.com/feeds/ip-filter.blf|IPBLACKLIST|open
+rule_url=https://www.snort.org/rules/|snortrules-snapshot-29161.tar.gz|OINKCODE
+rule_url=https://talosintelligence.com/documents/|ip-blacklist|open
 rule_url=https://rules.emergingthreats.net/|emerging.rules.tar.gz|open
 #
 ignore=deleted.rules,experimental.rules,local.rules
