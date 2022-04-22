@@ -1,4 +1,4 @@
-Red Hat Enterprise Linux 7 provides core operating system functions and capabilities for application infrastructure. This guide will walk you through the process of installing and securing a Red Hat Enterprise Linux 7 server according to the CIS benchmark version 2.2.0.
+Red Hat Enterprise Linux 7 provides core operating system functions and capabilities for application infrastructure. This guide will walk you through the process of installing and securing a Red Hat Enterprise Linux 7 server according to the CIS benchmark version 3.1.1.
 
 > This document assumes that:
 > - you are installing the RHEL 7 x64 Operating System
