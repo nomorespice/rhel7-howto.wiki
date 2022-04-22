@@ -92,6 +92,7 @@ repo --name="Red Hat Enterprise Linux 7.7" --baseurl=http://192.168.1.10/rhel_7_
 @development
 at
 bind-utils
+chrony
 gcc
 iptables-services
 lsof
@@ -101,8 +102,6 @@ mlocate
 net-tools
 net-snmp
 net-snmp-utils
-ntp
-ntpdate
 open-vm-tools
 policycoreutils-python
 postfix
@@ -153,32 +152,19 @@ EOT
 reboot
 ```
 
-### Configure the NTP service
+### Configure the Chrony NTP service
 
-> Be sure to add your own NTP server IP addresses/host names
+> Be sure to add your own NTP server IP addresses/host names (NTPSERVER1-3)
 
 ```bash
-/bin/mv /etc/ntp.conf /etc/ntp.conf.orig
-/bin/cat << EOT >/etc/ntp.conf
-restrict -4 default nomodify notrap nopeer noquery
-restrict -6 default nomodify notrap nopeer noquery
-restrict 127.0.0.1
-restrict ::1
-server 192.168.2.1
-server 192.168.3.1
-server  127.127.1.0
-fudge   127.127.1.0 stratum 10
-driftfile /var/lib/ntp/drift
-keys /etc/ntp/keys
-interface ignore wildcard
-interface listen eth0
-EOT
+/bin/sed -i '1,6d' /etc/chrony.conf
+/bin/sed -i '1s/^/server NTPSERVER1 iburst \n/' /etc/chrony.conf
+/bin/sed -i '1s/^/server NTPSERVER2 iburst \n/' /etc/chrony.conf
+/bin/sed -i '1s/^/server NTPSERVER3 iburst \n/' /etc/chrony.conf
 
-/bin/mv /etc/sysconfig/ntpd /etc/sysconfig/ntpd.orig
-/bin/cat << EOT >/etc/sysconfig/ntpd
-# Command line options for ntpd
-OPTIONS="-u ntp:ntp -g -x"
-EOT
+/bin/sed -i 's/OPTIONS=\"\"/OPTIONS=\"-u chrony\"/' /etc/sysconfig/chronyd
+
+/bin/systemctl enable chronyd
 ```
 
 ### Configure the SNMP service
@@ -298,11 +284,21 @@ EOT
 /bin/sed -i '/#### RULES ####/ i \$SystemLogRateLimitBurst 0' /etc/rsyslog.conf
 /bin/sed -i '/#### RULES ####/ i \$RepeatedMsgReduction off' /etc/rsyslog.conf
 /bin/sed -i '/#### RULES ####/ i #' /etc/rsyslog.conf
+/bin/sed -i "/#### RULES ####/ i # Default file permissions" /etc/rsyslog.conf
+/bin/sed -i '/#### RULES ####/ i \$FileCreateMode 0640' /etc/rsyslog.conf
+/bin/sed -i '/#### RULES ####/ i #' /etc/rsyslog.conf
+```
+### Configure the journald service
+
+```bash
+/bin/sed -i 's/\#ForwardToSyslog=yes/ForwardToSyslog=yes/' /etc/systemd/journald.conf
+/bin/sed -i 's/\#Compress=yes/Compress=yes/' /etc/systemd/journald.conf
+/bin/sed -i 's/\#Storage=auto/Storage=persistent/' /etc/systemd/journald.conf
 ```
 
 ### Configure the sshd service
 
-> Modify the sshd port and address family as required
+> Modify the sshd port and address family and allowed users as required
 
 ```bash
 /bin/sed -i "s/#AddressFamily any/AddressFamily inet6/" /etc/ssh/sshd_config
@@ -314,6 +310,9 @@ EOT
 /bin/sed -i '/RekeyLimit/ a Ciphers aes256-ctr,aes192-ctr,aes128-ctr' /etc/ssh/sshd_config
 /bin/sed -i "s/#LoginGraceTime 2m/LoginGraceTime 60/" /etc/ssh/sshd_config
 /bin/sed -i "s/#ClientAliveCountMax 3/ClientAliveCountMax 300/" /etc/ssh/sshd_config
+/bin/echo "MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256" >> /etc/ssh/sshd_config
+/bin/echo "KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,diffie-hellman-group14-sha1" >> /etc/ssh/sshd_config
+/bin/echo "AllowUsers USERNAME" >> /etc/ssh/sshd_config
 ```
 
 ### Install the OSSEC HIDS client
@@ -428,16 +427,22 @@ EOT
 /bin/chown ossec:ossec /var/ossec/etc/shared/cis_rhel7_linux_rcl.txt
 /bin/chmod 640 /var/ossec/etc/shared/cis_rhel7_linux_rcl.txt
 ```
+### Disable unnecessary services and logins
+
+```bash
+/bin/systemctl mask ctrl-alt-del.target
+/bin/systemctl mask rsyncd
+/usr/bin/touch /etc/securetty
+```
 
 ### Configure the IPTables firewall
 
 > Be sure to add any inbound access rules that are required.
 
 ```bash
-/bin/systemctl stop firewalld
-/bin/systemctl disable firewalld
+/bin/systemctl enable iptables
 /bin/systemctl enable ip6tables
-/bin/systemctl mask ctrl-alt-del.target
+/bin/systemctl mask firewalld
 
 mkdir /script
 
@@ -586,6 +591,8 @@ net.ipv6.conf.default.accept_redirects=0
 net.ipv6.conf.all.disable_ipv6=0
 net.ipv6.conf.default.disable_ipv6=0
 net.ipv6.conf.lo.disable_ipv6=0
+kernel.randomize_va_space=2
+fs.suid_dumpable=0
 EOT
 /sbin/tuned-adm profile system_vm
 ```
@@ -630,8 +637,18 @@ EOT
 /bin/sed -i 's/umask 002/umask 027/' /etc/bashrc
 /bin/sed -i 's/umask 002/umask 027/' /etc/profile
 
-/bin/echo "TMOUT=900" >> /etc/bashrc
-/bin/echo "TMOUT=900" >> /etc/profile
+/bin/echo "readonly TMOUT=900 ; export TMOUT" >> /etc/bashrc
+/bin/echo "readonly TMOUT=900 ; export TMOUT" >> /etc/profile
+```
+
+### Configure Sudo
+
+```bash
+/bin/sed -i "/Defaults specification/ a Defaults use_pty" /etc/sudoers
+/bin/sed -i "/Defaults specification/ a Defaults logfile\=\"\/var\/log\/sudo.log\"" /etc/sudoers
+/bin/touch /var/log/sudo.log
+/bin/sed -i 's/sudoers:    files sss/sudoers:    files/' /etc/nsswitch.conf
+/bin/sed -i "/messages/ i \/var\/log\/sudo.log" /etc/logrotate.d/syslog
 ```
 
 ### Disable insecure technologies
@@ -650,6 +667,7 @@ install dccp /bin/true
 install sctp /bin/true
 install rds /bin/true
 install tipc /bin/true
+install usb-storage /bin/true
 EOT
 ```
 
@@ -671,10 +689,12 @@ EOT
 /usr/sbin/grub2-mkconfig -o /boot/grub2/grub.cfg
 ```
 
-### Limit memory core dump size
+### Limit and configure memory core dump size
 
 ```bash
 /bin/echo '* hard core 0' >> /etc/security/limits.conf
+/bin/echo "Storage=none" >> /etc/systemd/coredump.conf
+/bin/echo "ProcessSizeMax=0" >> /etc/systemd/coredump.conf
 ```
 
 ### Configure user authentication and password settings
@@ -691,6 +711,7 @@ EOT
 /bin/sed -i 's/use_authtok/use_authtok remember=5/' /etc/pam.d/password-auth
 
 /bin/sed -i 's/#auth\t\trequired/auth\t\trequired/' /etc/pam.d/su
+/bin/sed -i 's/\pam_wheel.so use_uid/pam_wheel.so use_uid group=wheel/' /etc/pam.d/su
 
 /bin/sed -i 's/PASS_MAX_DAYS\t99999/PASS_MAX_DAYS\t90/' /etc/login.defs
 /bin/sed -i 's/PASS_MIN_DAYS\t0/PASS_MIN_DAYS\t7/' /etc/login.defs
